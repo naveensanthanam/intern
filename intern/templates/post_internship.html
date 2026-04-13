@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Post Internship - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-building"></i>
+            </div>
+            <div class="user-name">{{ company.name }}</div>
+            <div class="user-email">{{ company.email }}</div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link">
+                <i class="fas fa-edit"></i> Company Profile
+            </a>
+            <a href="{{ url_for('post_internship') }}" class="sidebar-link active">
+                <i class="fas fa-plus-circle"></i> Post Internship
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Post New Internship</h1>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('post_internship') }}">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">Internship Details</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="title">Internship Title *</label>
+                        <input type="text" class="form-input" id="title" name="title" placeholder="e.g., Software Engineer Intern" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="description">Job Description *</label>
+                        <textarea class="form-textarea" id="description" name="description" placeholder="Describe the internship role, responsibilities, and what the intern will learn..." required></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="duration">Duration *</label>
+                            <select class="form-select" id="duration" name="duration" required>
+                                <option value="">Select Duration</option>
+                                <option value="1 month">1 month</option>
+                                <option value="2 months">2 months</option>
+                                <option value="3 months">3 months</option>
+                                <option value="6 months">6 months</option>
+                                <option value="12 months">12 months</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="stipend">Stipend</label>
+                            <input type="text" class="form-input" id="stipend" name="stipend" placeholder="e.g., ₹20,000/month">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="location">Location</label>
+                            <input type="text" class="form-input" id="location" name="location" placeholder="e.g., Bangalore (Remote/Hybrid/On-site)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="vacancies">Number of Vacancies</label>
+                            <input type="number" class="form-input" id="vacancies" name="vacancies" value="1" min="1">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1.5rem; color: var(--text-primary);">Requirements</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="required_skills">Required Skills *</label>
+                        <input type="text" class="form-input" id="required_skills" name="required_skills" placeholder="e.g., Python, Java, SQL, Machine Learning" required>
+                        <small style="color: var(--text-muted);">Separate skills with commas</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="min_cgpa">Minimum CGPA Required</label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-input" id="min_cgpa" name="min_cgpa" value="0" placeholder="e.g., 7.0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="deadline">Application Deadline</label>
+                            <input type="date" class="form-input" id="deadline" name="deadline">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input type="checkbox" id="placement_opportunity" name="placement_opportunity">
+                            <label for="placement_opportunity">
+                                <strong>Placement Opportunity Available</strong>
+                                <br><small style="color: var(--text-muted);">Check this if outstanding interns may receive full-time job offers</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane"></i> Post Internship
+                        </button>
+                        <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline btn-lg" style="margin-left: 1rem;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Skills autocomplete
+    const skillsInput = document.getElementById('required_skills');
+    let suggestionsContainer = document.getElementById('skillsSuggestions');
+    
+    if (!suggestionsContainer) {
+        suggestionsContainer = document.createElement('div');
+        suggestionsContainer.id = 'skillsSuggestions';
+        suggestionsContainer.style.cssText = 'position: absolute; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 1000; max-height: 200px; overflow-y: auto; display: none;';
+        skillsInput.parentElement.style.position = 'relative';
+        skillsInput.parentElement.appendChild(suggestionsContainer);
+    }
+    
+    let debounceTimer;
+    
+    skillsInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const value = this.value.split(',').pop().trim();
+        
+        debounceTimer = setTimeout(() => {
+            if (value.length > 0) {
+                fetchSkills(value);
+            } else {
+                suggestionsContainer.style.display = 'none';
+            }
+        }, 300);
+    });
+    
+    function fetchSkills(query) {
+        fetch(`/api/skills/suggest?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.suggestions && data.suggestions.length > 0) {
+                    showSuggestions(data.suggestions);
+                } else {
+                    suggestionsContainer.style.display = 'none';
+                }
+            })
+            .catch(err => console.error('Error fetching skills:', err));
+    }
+    
+    function showSuggestions(suggestions) {
+        suggestionsContainer.innerHTML = suggestions.map(skill => 
+            `<div class="suggestion-item" data-skill="${skill}" style="padding: 0.5rem 1rem; cursor: pointer;">${skill}</div>`
+        ).join('');
+        suggestionsContainer.style.display = 'block';
+        
+        document.querySelectorAll('.suggestion-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const skills = skillsInput.value.split(',');
+                skills.pop();
+                skills.push(this.dataset.skill);
+                skillsInput.value = skills.join(', ') + ', ';
+                suggestionsContainer.style.display = 'none';
+                skillsInput.focus();
+            });
+        });
+    }
+    
+    document.addEventListener('click', function(e) {
+        if (!skillsInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-building"></i>
+            </div>
+            <div class="user-name">{{ company.name if company else 'New Company' }}</div>
+            <div class="user-email">{{ session.email }}</div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('company_profile') }}" class="sidebar-link active">
+                <i class="fas fa-edit"></i> Company Profile
+            </a>
+            <a href="{{ url_for('post_internship') }}" class="sidebar-link">
+                <i class="fas fa-plus-circle"></i> Post Internship
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Company Profile</h1>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('company_profile') }}">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">Company Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Company Name *</label>
+                            <input type="text" class="form-input" id="name" name="name" value="{{ company.name if company else '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="industry">Industry</label>
+                            <select class="form-select" id="industry" name="industry">
+                                <option value="">Select Industry</option>
+                                <option value="IT Services" {% if company and company.industry == 'IT Services' %}selected{% endif %}>IT Services</option>
+                                <option value="Technology" {% if company and company.industry == 'Technology' %}selected{% endif %}>Technology</option>
+                                <option value="Engineering" {% if company and company.industry == 'Engineering' %}selected{% endif %}>Engineering</option>
+                                <option value="Finance" {% if company and company.industry == 'Finance' %}selected{% endif %}>Finance</option>
+                                <option value="Healthcare" {% if company and company.industry == 'Healthcare' %}selected{% endif %}>Healthcare</option>
+                                <option value="Manufacturing" {% if company and company.industry == 'Manufacturing' %}selected{% endif %}>Manufacturing</option>
+                                <option value="Consulting" {% if company and company.industry == 'Consulting' %}selected{% endif %}>Consulting</option>
+                                <option value="Other" {% if company and company.industry == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="website">Website</label>
+                            <input type="url" class="form-input" id="website" name="website" value="{{ company.website if company else '' }}" placeholder="https://www.company.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="location">Location</label>
+                            <input type="text" class="form-input" id="location" name="location" value="{{ company.location if company else '' }}" placeholder="City, State">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="description">Company Description</label>
+                        <textarea class="form-textarea" id="description" name="description" placeholder="Describe your company, culture, and what makes it a great place to work...">{{ company.description if company else '' }}</textarea>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

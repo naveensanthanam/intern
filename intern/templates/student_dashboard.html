@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-name">{{ student.name }}</div>
+            <div class="user-email">{{ student.email }}</div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link">
+                <i class="fas fa-user-edit"></i> Edit Profile
+            </a>
+            <a href="{{ url_for('internships') }}" class="sidebar-link">
+                <i class="fas fa-search"></i> Browse Internships
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        {% if placement %}
+            <!-- Placement Success Card -->
+            <div class="placement-card">
+                <i class="fas fa-trophy"></i>
+                <h3>Congratulations! You've Been Placed!</h3>
+                <p>{{ placement.position }} at {{ placement.company.name }}</p>
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">Placement Date: {{ placement.placement_date.strftime('%B %d, %Y') }}</p>
+            </div>
+        {% endif %}
+        
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Welcome, {{ student.name }}!</h1>
+            <a href="{{ url_for('internships') }}" class="btn btn-primary">
+                <i class="fas fa-search"></i> Find Internships
+            </a>
+        </div>
+        
+        <!-- Profile Completion Alert -->
+        {% if not student.skills or not student.college %}
+            <div class="card" style="background: #fef3c7; border-left: 4px solid var(--accent-color);">
+                <div class="card-body" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: #92400e;"><i class="fas fa-exclamation-triangle"></i> Complete Your Profile</strong>
+                        <p style="color: #92400e; margin-top: 0.5rem;">Add your skills and education details to get better internship matches.</p>
+                    </div>
+                    <a href="{{ url_for('student_profile') }}" class="btn btn-outline" style="border-color: #92400e; color: #92400e;">
+                        Complete Now
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Stats -->
+        <div class="dashboard-stats">
+            <div class="mini-stat">
+                <div class="mini-stat-value">{{ applications|length }}</div>
+                <div class="mini-stat-label">Applications</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-value">{{ applications|selectattr('status', 'equalto', 'shortlisted')|list|length }}</div>
+                <div class="mini-stat-label">Shortlisted</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-value">{{ applications|selectattr('status', 'equalto', 'selected')|list|length }}</div>
+                <div class="mini-stat-label">Selected</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-value">{{ recommended|length }}</div>
+                <div class="mini-stat-label">Recommendations</div>
+            </div>
+        </div>
+        
+        <!-- Recommended Internships -->
+        {% if recommended %}
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-star"></i> Recommended for You</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Based on your skills and profile</p>
+                </div>
+                <div class="card-body">
+                    <div class="internships-grid" style="margin-top: 0;">
+                        {% for item in recommended[:3] %}
+                            <div class="internship-card">
+                                <div class="internship-header">
+                                    <div class="internship-company">{{ item.internship.company.name }}</div>
+                                    <div class="internship-title">{{ item.internship.title }}</div>
+                                </div>
+                                <div class="internship-body">
+                                    <div class="match-score">
+                                        <div class="score-circle {% if item.match_score >= 70 %}score-high{% elif item.match_score >= 40 %}score-medium{% else %}score-low{% endif %}">
+                                            <span class="match-score-value">{{ item.match_score }}%</span>
+                                        </div>
+                                        <div class="match-details">
+                                            <div class="match-label">Skill Match</div>
+                                            <div class="match-text">{{ item.matched_skills|length }} skills matched</div>
+                                        </div>
+                                    </div>
+                                    <div class="internship-meta">
+                                        <span><i class="fas fa-clock"></i> {{ item.internship.duration }}</span>
+                                        <span><i class="fas fa-map-marker-alt"></i> {{ item.internship.location }}</span>
+                                    </div>
+                                </div>
+                                <div class="internship-footer">
+                                    <a href="{{ url_for('internship_detail', internship_id=item.internship.id) }}" class="btn btn-primary btn-sm">
+                                        View & Apply
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- My Applications -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-file-alt"></i> My Applications</h3>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                    <div class="applications-list">
+                        {% for app in applications %}
+                            <div class="application-card">
+                                <div class="application-info">
+                                    <h4>{{ app.internship.title }}</h4>
+                                    <p>{{ app.internship.company.name }} • Applied {{ app.applied_at.strftime('%b %d, %Y') }}</p>
+                                </div>
+                                <div class="application-status status-{{ app.status }}">
+                                    {{ app.status|title }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>No Applications Yet</h3>
+                        <p>Start applying to internships to track your progress here.</p>
+                        <a href="{{ url_for('internships') }}" class="btn btn-primary">Browse Internships</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

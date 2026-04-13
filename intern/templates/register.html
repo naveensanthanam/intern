@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="form-container" style="margin-top: 2rem;">
+    <div class="form-card">
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Join our platform and start your journey</p>
+        
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label class="form-label">I want to register as:</label>
+                <div class="user-type-selector">
+                    <div class="user-type-option active" data-type="student">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Student</span>
+                    </div>
+                    <div class="user-type-option" data-type="company">
+                        <i class="fas fa-building"></i>
+                        <span>Company</span>
+                    </div>
+                </div>
+                <input type="hidden" name="user_type" id="userType" value="student">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" class="form-input" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            
+            <!-- Student Fields -->
+            <div id="studentFields">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" class="form-input" id="name" name="name" placeholder="Enter your full name">
+                </div>
+            </div>
+            
+            <!-- Company Fields (Hidden by default) -->
+            <div id="companyFields" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="company_name">Company Name</label>
+                    <input type="text" class="form-input" id="company_name" name="company_name" placeholder="Enter company name">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-input" id="password" name="password" placeholder="Create password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input type="password" class="form-input" id="confirm_password" name="confirm_password" placeholder="Confirm password" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="form-divider">
+            <span>or</span>
+        </div>
+        
+        <p style="text-align: center; color: var(--text-secondary);">
+            Already have an account? 
+            <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: 600;">Login here</a>
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeOptions = document.querySelectorAll('.user-type-option');
+    const userTypeInput = document.getElementById('userType');
+    const studentFields = document.getElementById('studentFields');
+    const companyFields = document.getElementById('companyFields');
+    
+    userTypeOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            userTypeOptions.forEach(o => o.classList.remove('active'));
+            this.classList.add('active');
+            userTypeInput.value = this.dataset.type;
+            
+            if (this.dataset.type === 'student') {
+                studentFields.style.display = 'block';
+                companyFields.style.display = 'none';
+            } else {
+                studentFields.style.display = 'none';
+                companyFields.style.display = 'block';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

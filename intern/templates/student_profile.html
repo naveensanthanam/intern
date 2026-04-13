@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-name">{{ student.name if student else 'New User' }}</div>
+            <div class="user-email">{{ session.email }}</div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link active">
+                <i class="fas fa-user-edit"></i> Edit Profile
+            </a>
+            <a href="{{ url_for('internships') }}" class="sidebar-link">
+                <i class="fas fa-search"></i> Browse Internships
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Edit Profile</h1>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('student_profile') }}" enctype="multipart/form-data">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">Personal Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Full Name *</label>
+                            <input type="text" class="form-input" id="name" name="name" value="{{ student.name if student else '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Phone Number</label>
+                            <input type="tel" class="form-input" id="phone" name="phone" value="{{ student.phone if student else '' }}" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1.5rem; color: var(--text-primary);">Education</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="college">College/University</label>
+                            <input type="text" class="form-input" id="college" name="college" value="{{ student.college if student else '' }}" placeholder="Enter your college name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="degree">Degree/Program</label>
+                            <input type="text" class="form-input" id="degree" name="degree" value="{{ student.degree if student else '' }}" placeholder="e.g., B.Tech Computer Science">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="graduation_year">Graduation Year</label>
+                            <select class="form-select" id="graduation_year" name="graduation_year">
+                                <option value="">Select Year</option>
+                                {% for year in range(2024, 2030) %}
+                                    <option value="{{ year }}" {% if student and student.graduation_year == year %}selected{% endif %}>{{ year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cgpa">CGPA</label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-input" id="cgpa" name="cgpa" value="{{ student.cgpa if student else '' }}" placeholder="e.g., 8.5">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1.5rem; color: var(--text-primary);">Skills & Experience</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="skills">Technical Skills *</label>
+                        <input type="text" class="form-input" id="skills" name="skills" value="{{ student.skills if student else '' }}" placeholder="e.g., Python, Java, SQL, Machine Learning" required>
+                        <small style="color: var(--text-muted);">Separate skills with commas</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="experience">Experience & Projects</label>
+                        <textarea class="form-textarea" id="experience" name="experience" placeholder="Describe your relevant experience, projects, and achievements...">{{ student.experience if student else '' }}</textarea>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1.5rem; color: var(--text-primary);">Resume</h3>
+                    
+                    <div class="form-group">
+                        {% if student and student.resume_path %}
+                            <div style="margin-bottom: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+                                <span><i class="fas fa-file-pdf"></i> {{ student.resume_path }}</span>
+                                <span style="color: var(--secondary-color);"><i class="fas fa-check-circle"></i> Uploaded</span>
+                            </div>
+                        {% endif %}
+                        <label class="form-file">
+                            <input type="file" name="resume" accept=".pdf,.doc,.docx">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload or drag and drop</p>
+                            <small style="color: var(--text-muted);">PDF, DOC, DOCX (Max 5MB)</small>
+                        </label>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Skills autocomplete
+    const skillsInput = document.getElementById('skills');
+    let suggestionsContainer = document.getElementById('skillsSuggestions');
+    
+    if (!suggestionsContainer) {
+        suggestionsContainer = document.createElement('div');
+        suggestionsContainer.id = 'skillsSuggestions';
+        suggestionsContainer.style.cssText = 'position: absolute; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 1000; max-height: 200px; overflow-y: auto; display: none;';
+        skillsInput.parentElement.style.position = 'relative';
+        skillsInput.parentElement.appendChild(suggestionsContainer);
+    }
+    
+    let debounceTimer;
+    
+    skillsInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const value = this.value.split(',').pop().trim();
+        
+        debounceTimer = setTimeout(() => {
+            if (value.length > 0) {
+                fetchSkills(value);
+            } else {
+                suggestionsContainer.style.display = 'none';
+            }
+        }, 300);
+    });
+    
+    function fetchSkills(query) {
+        fetch(`/api/skills/suggest?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.suggestions && data.suggestions.length > 0) {
+                    showSuggestions(data.suggestions);
+                } else {
+                    suggestionsContainer.style.display = 'none';
+                }
+            })
+            .catch(err => console.error('Error fetching skills:', err));
+    }
+    
+    function showSuggestions(suggestions) {
+        suggestionsContainer.innerHTML = suggestions.map(skill => 
+            `<div class="suggestion-item" data-skill="${skill}" style="padding: 0.5rem 1rem; cursor: pointer;">${skill}</div>`
+        ).join('');
+        suggestionsContainer.style.display = 'block';
+        
+        document.querySelectorAll('.suggestion-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const skills = skillsInput.value.split(',');
+                skills.pop();
+                skills.push(this.dataset.skill);
+                skillsInput.value = skills.join(', ') + ', ';
+                suggestionsContainer.style.display = 'none';
+                skillsInput.focus();
+            });
+        });
+    }
+    
+    document.addEventListener('click', function(e) {
+        if (!skillsInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}
